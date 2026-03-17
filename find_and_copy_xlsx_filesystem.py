@@ -7,7 +7,6 @@ from collections import defaultdict
 # --- Configuration defaults ---
 DEFAULT_IDENTIFIERS_FILE = "identifiers.txt"
 DEFAULT_SHARE_ROOT       = "/mnt/share"          # or r"\\server\sharename" on Windows
-DEFAULT_FOLDER_REGEX     = r"^002.*_MYE$"        # matches top-level folders to search
 DEFAULT_TARGET_FOLDER    = "/path/to/destination"
 # ------------------------------
 
@@ -20,15 +19,15 @@ def main():
                         help="Root path to search for xlsx files")
     parser.add_argument("--target", default=DEFAULT_TARGET_FOLDER,
                         help="Destination folder for copied files")
-    parser.add_argument("--pattern", default=DEFAULT_FOLDER_REGEX,
-                        help="Regex pattern for top-level folder names")
+    parser.add_argument("--pattern", default=None,
+                        help="Regex pattern for top-level folder names (omit to search all folders)")
     parser.add_argument("--dry-run", action="store_true", help="Preview all matches without copying any files")
     parser.add_argument("--dry-run-sample", action="store_true", help="Preview first 10 matches without copying any files")
     args = parser.parse_args()
 
     share_root    = Path(args.source)
     target_folder = Path(args.target)
-    folder_regex  = re.compile(args.pattern)
+    folder_regex  = re.compile(args.pattern) if args.pattern else None
 
     if args.dry_run:
         print("*** DRY RUN — no files will be copied ***\n")
@@ -51,19 +50,22 @@ def main():
 
     print(f"Loaded {len(identifiers)} identifiers")
 
-    # Find top-level folders matching the regex
-    matching_folders = [
-        d for d in share_root.iterdir()
-        if d.is_dir() and folder_regex.match(d.name)
-    ]
-
-    print(f"Found {len(matching_folders)} matching folders: "
-          f"{[d.name for d in matching_folders]}")
+    # Find top-level folders to search
+    if folder_regex:
+        search_roots = [
+            d for d in share_root.iterdir()
+            if d.is_dir() and folder_regex.match(d.name)
+        ]
+        print(f"Found {len(search_roots)} matching folders: "
+              f"{[d.name for d in search_roots]}")
+    else:
+        search_roots = [share_root]
+        print("No folder pattern specified — searching all subfolders")
 
     # Collect all matches, grouped by sample_code
     matches_by_sample = defaultdict(list)
 
-    for folder in matching_folders:
+    for folder in search_roots:
         for filepath in folder.rglob("*.xlsx"):      # recurse into subfolders
             parts = filepath.stem.split("-")         # stem strips .xlsx
             if len(parts) < 2:
@@ -71,9 +73,12 @@ def main():
 
             sample_code = parts[1]
             if sample_code in identifiers:
+                # Use the immediate child of share_root as the folder label
+                rel_parts = filepath.relative_to(share_root).parts
+                folder_label = rel_parts[0] if len(rel_parts) > 1 else share_root.name
                 matches_by_sample[sample_code].append({
                     "path":        filepath,
-                    "folder_name": folder.name,
+                    "folder_name": folder_label,
                 })
 
     # Report and copy, skipping duplicates

@@ -5,7 +5,7 @@ Scripts to find and copy `.xlsx` files matching a list of sample identifiers.
 ## Scripts
 
 ### `find_and_copy_xlsx_filesystem.py`
-Searches a local or network-mounted filesystem (e.g. a SAMBA share) for `.xlsx` files inside folders whose names match a regex pattern, then copies matched files to a target directory.
+Searches a local or network-mounted filesystem (e.g. a SAMBA share) for `.xlsx` files and copies matched files to a target directory. Optionally filters to top-level folders matching a regex pattern.
 
 **Usage:**
 ```
@@ -17,7 +17,7 @@ python find_and_copy_xlsx_filesystem.py [options]
 | `--identifiers` | `identifiers.txt` | Path to the identifiers file |
 | `--source` | `/mnt/share` | Root path to search (use UNC path on Windows, e.g. `\\server\sharename`) |
 | `--target` | `/path/to/destination` | Destination folder |
-| `--pattern` | `^002.*_MYE$` | Regex for top-level folder names |
+| `--pattern` | _(none)_ | Regex for top-level folder names — omit to search all folders |
 | `--dry-run` | | Preview all matches without copying |
 | `--dry-run-sample` | | Preview first 10 matches only |
 
