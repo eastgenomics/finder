@@ -15,11 +15,16 @@ python find_and_copy_xlsx_filesystem.py [options]
 | Option | Default | Description |
 |---|---|---|
 | `--identifiers` | `identifiers.txt` | Path to the identifiers file |
-| `--source` | `/mnt/share` | Root path to search |
+| `--source` | `/mnt/share` | Root path to search (use UNC path on Windows, e.g. `\\server\sharename`) |
 | `--target` | `/path/to/destination` | Destination folder |
 | `--pattern` | `^002.*_MYE$` | Regex for top-level folder names |
 | `--dry-run` | | Preview all matches without copying |
 | `--dry-run-sample` | | Preview first 10 matches only |
+
+On Windows, use UNC/Windows-style paths:
+```
+python find_and_copy_xlsx_filesystem.py --source "\\server\sharename" --target "C:\path\to\destination"
+```
 
 ---
 
