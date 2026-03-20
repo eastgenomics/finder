@@ -26,6 +26,24 @@ On Windows, use UNC/Windows-style paths:
 python find_and_copy_xlsx_filesystem.py --source "\\server\sharename" --target "C:\path\to\destination"
 ```
 
+#### If Python opens in a new shell window instead of running in Command Prompt
+
+On some Windows machines, running `python` from Command Prompt opens a separate Python shell (`>>>` prompt) rather than executing the script. If this happens, run the script from within that shell:
+
+```python
+import sys, runpy
+sys.argv = [
+    "s",
+    "--source", r"\\server\sharename",
+    "--target", r"C:\path\to\destination",
+    "--identifiers", r"C:\path\to\identifiers.txt",
+    "--dry-run",
+]
+runpy.run_path(r"C:\path\to\finder\find_and_copy_xlsx_filesystem.py", run_name="__main__")
+```
+
+Adjust the paths to match your environment. Remove `"--dry-run"` from `sys.argv` when you are ready to copy files. Note that `--identifiers` must be a full path when running this way, as the working directory may not be the script folder.
+
 ---
 
 ### `find_and_copy_xlsx.py`
