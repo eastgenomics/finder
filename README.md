@@ -46,7 +46,7 @@ Adjust the paths to match your environment. Remove `"--dry-run"` from `sys.argv`
 
 ---
 
-### `find_and_copy_xlsx.py`
+### `find_and_copy_xlsx.py` - non-functional
 Searches DNAnexus projects (via the `dxpy` SDK) for `.xlsx` files matching the same identifier list, then clones matched files into a target project.
 
 Requires `dxpy` and an active DNAnexus login (`dx login`). Configure `TARGET_PROJECT`, `TARGET_FOLDER`, and `PROJECT_REGEX` at the top of the script before running.
