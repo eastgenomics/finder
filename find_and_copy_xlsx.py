@@ -1,3 +1,5 @@
+# --- NON-FUNCTIONAL ---
+
 import re
 import dxpy
 from collections import defaultdict
