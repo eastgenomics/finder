@@ -43,7 +43,7 @@ for project in matching_projects:
         describe=True,
     ):
         filename = result["describe"]["name"]
-        parts = filename.rsplit(".", 1)[0].split("-")
+        parts = filename.rsplit(".", 1)[0].split("-", 1)
         if len(parts) < 2:
             continue
 
@@ -68,5 +68,14 @@ for sample_code, hits in matches_by_sample.items():
     dxpy.DXFile(item["file_id"], project=item["project_id"]).clone(
         TARGET_PROJECT, folder=TARGET_FOLDER
     )
+
+found = set(matches_by_sample.keys())
+missing = identifiers - found
+if missing:
+    print(f"\n{len(missing)} identifier(s) had NO matches:")
+    for m in sorted(missing):
+        print(f"  {m}")
+else:
+    print("\nAll identifiers matched at least one file.")
 
 print("Done.")

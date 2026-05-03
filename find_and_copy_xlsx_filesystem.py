@@ -67,7 +67,7 @@ def main():
 
     for folder in search_roots:
         for filepath in folder.rglob("*.xlsx"):      # recurse into subfolders
-            parts = filepath.stem.split("-")         # stem strips .xlsx
+            parts = filepath.stem.split("-", 1)      # stem strips .xlsx
             if len(parts) < 2:
                 continue
 
@@ -85,6 +85,16 @@ def main():
     dry_run = args.dry_run or args.dry_run_sample
     if not dry_run:
         target_folder.mkdir(parents=True, exist_ok=True)
+
+    # Always report missing identifiers, regardless of dry-run mode
+    found = set(matches_by_sample.keys())
+    missing = identifiers - found
+    if missing:
+        print(f"\n{len(missing)} identifier(s) had NO matches:")
+        for m in sorted(missing):
+            print(f"  {m}")
+    else:
+        print("\nAll identifiers matched at least one file.")
 
     copied = 0
     for sample_code, hits in matches_by_sample.items():
