@@ -63,13 +63,13 @@ python find_and_copy_xlsx.py
 A plain text file with one identifier per line, in the form `<prefix>-<lab number>`. This is the `[Specimen Identifier]` column exported from Clarity (see [Example use case](#example-use-case)):
 
 ```
-SP-26301K0013
-SP-26205K0055
+SP-26201K0011
+SP-26203K0033
 SP-26204Z0044
 ```
 
-- The prefix (everything up to and including the first `-`, here `SP-`) is discarded; the rest is the lab number, e.g. `26301K0013`.
-- Blank lines are skipped. Lines with no `-`, or nothing after it (e.g. a bare `26301K0013`), are ignored and reported as `Ignored N line(s) not of the form <prefix>-<lab number>`.
+- The prefix (everything up to and including the first `-`, here `SP-`) is discarded; the rest is the lab number, e.g. `26201K0011`.
+- Blank lines are skipped. Lines with no `-`, or nothing after it (e.g. a bare `26201K0011`), are ignored and reported as `Ignored N line(s) not of the form <prefix>-<lab number>`.
 
 ## How workbooks are matched
 
@@ -78,9 +78,10 @@ Workbooks are named `<id>-<lab number>-<panel>-<n>-<sex>-<initials>.xlsx`, for e
 ```
 145700001-26201K0011-26TULIP101-5877-F-AB.xlsx
 145700003-26203K0033-26TULIP101-5877-M-FG_Jane_Doe.xlsx
+145700004-26204Z0044-26TULIP101-5877-M-HI.xlsx
 ```
 
-The lab number is the **second** `-`-delimited segment of the filename (`26201K0011`). A workbook is copied when that segment exactly equals a lab number from the identifiers file, so `SP-26201K0011` matches the first workbook above.
+The lab number is the **second** `-`-delimited segment of the filename (`26201K0011`). A workbook is copied when that segment exactly equals a lab number from the identifiers file, so each identifier in the example above matches one of these workbooks (e.g. `SP-26201K0011` matches the first).
 
 - Matching is exact and case-sensitive.
 - Only files ending in lowercase `.xlsx` are searched (`.XLSX` is not matched on case-sensitive filesystems).
