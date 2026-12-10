@@ -60,19 +60,47 @@ python find_and_copy_xlsx.py
 
 ## Identifiers file format
 
-A plain text file with one identifier per line. The sample code is extracted as the second `-`-delimited segment:
+A plain text file with one identifier per line, in the form `<prefix>-<lab number>`. This is the `[Specimen Identifier]` column exported from Clarity (see [Example use case](#example-use-case)):
 
 ```
-BATCH01-SAMPLECODE-extra
+SP-26301K0013
+SP-26205K0055
+SP-26204Z0044
 ```
 
-Lines without a `-` are ignored.
+- The prefix (everything up to and including the first `-`, here `SP-`) is discarded; the rest is the lab number, e.g. `26301K0013`.
+- Blank lines are skipped. Lines with no `-`, or nothing after it (e.g. a bare `26301K0013`), are ignored and reported as `Ignored N line(s) not of the form <prefix>-<lab number>`.
+
+## How workbooks are matched
+
+Workbooks are named `<id>-<lab number>-<panel>-<n>-<sex>-<initials>.xlsx`, for example:
+
+```
+145700001-26201K0011-26TULIP101-5877-F-AB.xlsx
+145700003-26203K0033-26TULIP101-5877-M-FG_Jane_Doe.xlsx
+```
+
+The lab number is the **second** `-`-delimited segment of the filename (`26201K0011`). A workbook is copied when that segment exactly equals a lab number from the identifiers file, so `SP-26201K0011` matches the first workbook above.
+
+- Matching is exact and case-sensitive.
+- Only files ending in lowercase `.xlsx` are searched (`.XLSX` is not matched on case-sensitive filesystems).
+- Excel lock files (`~$<name>.xlsx`, left behind while a workbook is open) are ignored and counted (`Ignored N Excel lock file(s)`).
+- Matched files are copied **flat** into `--target` with their original filenames; a file of the same name already in `--target` is overwritten.
+- Identifiers with no matching workbook are always listed (`N identifier(s) had NO matches:`), including in dry runs.
+
+**Downstream use:** the target folder can be passed straight to [`augean`](https://github.com/woook/augean) as `--workbooks_path`, which reads every `.xlsx` in a single folder.
 
 ## Duplicate handling
 
-If the same sample code appears in more than one folder/project, it is skipped and reported:
+If more than one workbook has the same lab number (in different folders/projects, or twice in the same folder), the sample is skipped and reported, and nothing is copied for it:
 ```
-SKIP SAMPLECODE: found in multiple folders: ['002abc_MYE', '002xyz_MYE']
+SKIP 26201K0011: found in multiple folders: ['002abc_MYE', '002xyz_MYE']
+```
+
+## Tests
+
+```
+python -m pytest
 ```
 
 ## Example use case
@@ -103,6 +131,35 @@ WHERE
 ORDER BY 
        [Last Final Verify Date] DESC;
 ```
+
+For HaemOnc, select only the `[Specimen Identifier]` column for reported PAN HAEM-ONC samples with variants:
+```
+SELECT TOP 500
+       [Specimen Identifier] 
+FROM 
+       [CLARITY].[dbo].[X_GO_GLH_ACTIVITY_REPORT]
+WHERE  
+       [Beaker Procedure Name] IN ('PAN HAEM-ONC NGS ANALYSIS')
+       AND 
+       [Last Final Verify Date] IS NOT NULL
+       AND 
+       [Reportable Status] = 'Yes'
+       AND 
+       [Test Result] NOT IN ('No reportable variants detected.', 'No reportable variants detected', 'No reportable TP53 variants detected', 'No reportable variants detected in TP53.')
+ORDER BY 
+       [Last Final Verify Date] DESC;
+```
+
+Save the `[Specimen Identifier]` column as `identifiers.txt`, one identifier per line (example values, anonymised):
+```
+SP-26301K0013
+SP-26305K0019
+SP-26302K0046
+SP-26304K0003
+SP-26301Z0028
+SP-26301K0031
+```
+
 Then use the results as the input for this script:
 ```
 import sys, runpy
