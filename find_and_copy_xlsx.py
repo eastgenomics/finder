@@ -43,7 +43,10 @@ for project in matching_projects:
         describe=True,
     ):
         filename = result["describe"]["name"]
-        parts = filename.rsplit(".", 1)[0].split("-", 1)
+        if filename.startswith("~$"):                 # Excel lock file
+            continue
+        # <id>-<lab number>-<panel>-...: the lab number is the second segment
+        parts = filename.rsplit(".", 1)[0].split("-")
         if len(parts) < 2:
             continue
 
